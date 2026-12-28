@@ -281,27 +281,21 @@ function scaleEye(eye, size) {
  * Render a creature as a DOM element with an animated (blinking/glancing)
  * HTML-overlay eye, like the original prototype. Default size: 32px.
  *
- * Returns an element (a `<button>` when `onSelect` is given, else a `<div>`)
- * with a `.hashCritter` handle for use with createAnimator().
+ * Returns an element with a `.hashCritter` handle for use with createAnimator().
  */
 export function renderCreature(seed, options = {}) {
-  const { size = 32, id, onSelect, ...deriveOpts } = options;
+  const { size = 32, id, ...deriveOpts } = options;
   if (typeof document === "undefined") throw new Error("renderCreature requires a DOM");
   const d = deriveCreature(seed, deriveOpts);
   const gradId = id ?? `hc-${++uidCounter}`;
   const px = scaleEye(d.eye, size);
 
-  const el = document.createElement(onSelect ? "button" : "div");
-  el.type = onSelect ? "button" : undefined;
+  const el = document.createElement("div");
   el.className = "hash-critter";
   el.dataset.seed = d.seed;
   el.dataset.shape = d.shapeName;
   el.dataset.space = d.space;
-  el.style.cssText = `position:relative;width:${size}px;height:${size}px;padding:0;border:0;background:none;`;
-  if (onSelect) {
-    el.title = `Click to copy: ${d.seed}`;
-    el.addEventListener("click", () => onSelect(d.seed, el));
-  }
+  el.style.cssText = `position:relative;width:${size}px;height:${size}px;`;
 
   el.innerHTML = `<svg viewBox="0 0 100 100" width="${size}" height="${size}" style="display:block;overflow:visible" aria-hidden="true"><defs><linearGradient id="${gradId}" x1="${d.gradient.x1.toFixed(1)}%" y1="${d.gradient.y1.toFixed(1)}%" x2="${d.gradient.x2.toFixed(1)}%" y2="${d.gradient.y2.toFixed(1)}%"><stop offset="0%" stop-color="${d.colors[0]}"/><stop offset="100%" stop-color="${d.colors[1]}"/></linearGradient></defs><path d="${d.path}" fill="url(#${gradId})"/></svg>`;
 
@@ -419,129 +413,6 @@ export function createAnimator(handles, options = {}) {
     },
     get paused() {
       return isPaused;
-    },
-  };
-}
-
-// ---------------------------------------------------------------------------
-// Gallery
-// ---------------------------------------------------------------------------
-
-/**
- * Render a grid of creatures into `container` and keep an animator running.
- *
- * Seeds are `agent-{batch}-{hex index}` (matching the original prototype).
- * `update({ count, size, space, animate })` re-renders in place.
- */
-export function renderGallery(container, options = {}) {
-  if (!container) throw new Error("renderGallery requires a container element");
-  const state = {
-    count: options.count ?? 64,
-    size: options.size ?? 32,
-    space: options.space ?? "mixed",
-    animate: options.animate ?? true,
-    labels: options.labels ?? false,
-    seedPrefix: options.seedPrefix ?? "agent",
-    batch: options.batch ?? 1,
-    onSelect: options.onSelect,
-    customSeeds: [...(options.customSeeds ?? [])],
-  };
-
-  let animator = null;
-  let creatures = [];
-
-  function render() {
-    if (animator) animator.stop();
-    container.innerHTML = "";
-    creatures = [];
-    const seeds = [
-      ...state.customSeeds.map((address) => ({ address, space: state.space === "mixed" ? "reference" : state.space })),
-      ...Array.from({ length: state.count }, (_, i) => ({
-        address: `${state.seedPrefix}-${state.batch}-${i.toString(16).padStart(3, "0")}`,
-        space:
-          state.space === "mixed"
-            ? i % 3 === 0
-              ? "reference"
-              : SPACE_KEYS[i % SPACE_KEYS.length]
-            : state.space,
-      })),
-    ];
-    const frag = document.createDocumentFragment();
-    for (const { address, space } of seeds) {
-      const el = renderCreature(address, {
-        size: state.size,
-        space,
-        onSelect: state.onSelect,
-      });
-      if (state.labels) {
-        const meta = document.createElement("div");
-        meta.className = "hash-critter-meta";
-        meta.textContent = `${address} · ${el.dataset.shape} · ${el.dataset.space}`;
-        meta.style.cssText = "font:10px/1.4 ui-monospace,monospace;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%";
-        const wrap = document.createElement("div");
-        wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0";
-        wrap.appendChild(el);
-        wrap.appendChild(meta);
-        frag.appendChild(wrap);
-      } else {
-        frag.appendChild(el);
-      }
-      creatures.push(el);
-    }
-    container.appendChild(frag);
-    if (state.animate && creatures.length) {
-      animator = createAnimator(creatures);
-      animator.start();
-    }
-  }
-
-  render();
-  return {
-    render,
-    rerender: render,
-    update(patch = {}) {
-      Object.assign(state, patch);
-      render();
-    },
-    setSize(size) {
-      state.size = size;
-      render();
-    },
-    setCount(count) {
-      state.count = count;
-      render();
-    },
-    setSpace(space) {
-      state.space = space;
-      render();
-    },
-    reseed() {
-      state.batch++;
-      render();
-    },
-    pause() {
-      animator?.pause();
-    },
-    resume() {
-      animator?.resume();
-    },
-    stop() {
-      animator?.stop();
-    },
-    prepend(seed) {
-      state.customSeeds.unshift(String(seed));
-      render();
-    },
-    get creatures() {
-      return creatures;
-    },
-    get state() {
-      return { ...state };
-    },
-    destroy() {
-      animator?.stop();
-      container.innerHTML = "";
-      creatures = [];
     },
   };
 }

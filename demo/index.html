@@ -18,10 +18,7 @@
     <pre class="usage"><code>import { renderCreature, creatureSVG } from "hash-critters";
 
 // Animated DOM creature (default size: 32px)
-document.body.append(renderCreature("my-seed", {
-  size: 32,
-  onSelect: (seed) =&gt; navigator.clipboard.writeText(seed),
-}));
+document.body.append(renderCreature("my-seed", { size: 32 }));
 
 // Static SVG string / data URI
 const svg = creatureSVG("my-seed", { size: 32 });
@@ -114,13 +111,12 @@ const uri = toDataURI("my-seed", { size: 32 });</code></pre>
           <tr><td><code>creatureSVG(seed, opts)</code></td><td>Static SVG string. Default 32px; pass <code>size: null</code> to omit width/height.</td></tr>
           <tr><td><code>toDataURI(seed, opts)</code></td><td><code>data:image/svg+xml</code> URI, ready for <code>&lt;img&gt;</code>.</td></tr>
           <tr><td><code>deriveCreature(seed, opts)</code></td><td>Pure descriptor: shape, palette, gradient, path, eye geometry. No DOM.</td></tr>
-          <tr><td><code>renderGallery(container, opts)</code></td><td>Grid + animator in one call. Returns a controller (<code>update</code>, <code>reseed</code>, <code>pause</code>…).</td></tr>
           <tr><td><code>createAnimator(creatures, opts)</code></td><td>Blink / glance animation for <code>renderCreature</code> output.</td></tr>
           <tr><td><code>hash(seed)</code></td><td>Deterministic PRNG from any string.</td></tr>
           <tr><td><code>SHAPES</code> / <code>PALETTES</code> / <code>SPACE_KEYS</code></td><td>27 shape definitions and the reference / ansi palettes.</td></tr>
         </tbody>
       </table>
-      <p class="hint">Options: <code>space</code> (<code>reference</code> · <code>ansi1</code>–<code>ansi6</code> · <code>#rrggbb</code> · <code>mixed</code>), <code>palette: [c1, c2]</code>, <code>shape: "ghost"</code>, <code>jitter</code>. Browser build (IIFE global <code>HashCritters</code>): <code>dist/hash-critters.min.js</code>.</p>
+      <p class="hint">Options: <code>space</code> (<code>reference</code> · <code>ansi1</code>–<code>ansi6</code> · <code>#rrggbb</code> · <code>mixed</code>), <code>palette: [c1, c2]</code>, <code>shape: "ghost"</code>, <code>jitter</code>. Browser (ES module): <code>import { renderCreature } from "https://cdn.jsdelivr.net/npm/hash-critters/src/index.js"</code>.</p>
     </section>
   </main>
 

@@ -93,8 +93,6 @@ export interface RenderOptions extends DeriveOptions {
   /** Pixel size. Default 32. */
   size?: number;
   id?: string;
-  /** When set, renders a <button> that calls onSelect(seed, element). */
-  onSelect?: (seed: string, element: HTMLElement) => void;
 }
 
 export declare function renderCreature(seed: string, options?: RenderOptions): CritterElement;
@@ -115,35 +113,3 @@ export interface Animator {
 }
 
 export declare function createAnimator(handles: CritterElement | CritterHandle | readonly (CritterElement | CritterHandle)[], options?: AnimatorOptions): Animator;
-
-export interface GalleryOptions {
-  count?: number;
-  /** Pixel size. Default 32. */
-  size?: number;
-  space?: Space;
-  animate?: boolean;
-  labels?: boolean;
-  seedPrefix?: string;
-  batch?: number;
-  customSeeds?: string[];
-  onSelect?: (seed: string, element: HTMLElement) => void;
-}
-
-export interface GalleryController {
-  render(): void;
-  rerender(): void;
-  update(patch: Partial<GalleryOptions>): void;
-  setSize(size: number): void;
-  setCount(count: number): void;
-  setSpace(space: Space): void;
-  reseed(): void;
-  pause(): void;
-  resume(): void;
-  stop(): void;
-  prepend(seed: string): void;
-  destroy(): void;
-  readonly creatures: CritterElement[];
-  readonly state: GalleryOptions & { batch: number; customSeeds: string[] };
-}
-
-export declare function renderGallery(container: HTMLElement, options?: GalleryOptions): GalleryController;

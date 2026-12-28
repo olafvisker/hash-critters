@@ -1,6 +1,5 @@
 // Demo page: large creature grid (32px by default) driven by the library.
-// Imports the built ESM bundle (npm run demo builds first).
-import { renderCreature, createAnimator, deriveCreature, creatureSVG, toDataURI, SPACE_KEYS } from "./dist/hash-critters.js";
+import { renderCreature, createAnimator, deriveCreature, creatureSVG, toDataURI, SPACE_KEYS } from "../src/index.js";
 
 const state = {
   count: 256,
@@ -68,7 +67,9 @@ function render() {
   ];
 
   for (const { seed, space } of seeds) {
-    const el = renderCreature(seed, { size: state.size, space, onSelect: (s) => copyText(s) });
+    const el = renderCreature(seed, { size: state.size, space });
+    el.title = `Click to copy: ${seed}`;
+    el.addEventListener("click", () => copyText(seed));
     creatures.push(el);
     if (state.labels) {
       const tile = document.createElement("div");
