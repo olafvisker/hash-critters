@@ -1,0 +1,53 @@
+{
+  "name": "hash-critters",
+  "version": "1.0.0",
+  "description": "Lightweight, dependency-free, deterministic seed-based creature generator. Same seed, same creature — everywhere.",
+  "type": "module",
+  "main": "./dist/hash-critters.cjs",
+  "module": "./dist/hash-critters.js",
+  "types": "./dist/hash-critters.d.ts",
+  "unpkg": "./dist/hash-critters.min.js",
+  "jsdelivr": "./dist/hash-critters.min.js",
+  "exports": {
+    ".": {
+      "types": "./dist/hash-critters.d.ts",
+      "import": "./dist/hash-critters.js",
+      "require": "./dist/hash-critters.cjs",
+      "default": "./dist/hash-critters.js"
+    },
+    "./dist/hash-critters.min.js": "./dist/hash-critters.min.js"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "demo": "npm run build && node scripts/serve.mjs",
+    "test": "node --test test/index.test.mjs"
+  },
+  "keywords": [
+    "creature",
+    "avatar",
+    "generator",
+    "seed",
+    "deterministic",
+    "svg",
+    "identicon"
+  ],
+  "author": "Olaf",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Olaf/hash-critters.git"
+  },
+  "homepage": "https://olaf.github.io/hash-critters/",
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "jsdom": "^26.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
