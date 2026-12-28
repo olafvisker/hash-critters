@@ -8,52 +8,22 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="hero">
-    <h1><span class="logo" id="heroCreature" aria-hidden="true"></span> hash-critters</h1>
-    <p class="tagline">Deterministic, seed-based creatures. Same seed, same creature — in the browser, in Node, at any size.</p>
-    <div class="install">
-      <code id="installCmd">npm install hash-critters</code>
-      <button id="copyInstall" type="button">copy</button>
-    </div>
-    <pre class="usage"><code>import { renderCreature, creatureSVG } from "hash-critters";
+  <header class="topbar glass">
+    <a class="brand" href="#" aria-label="hash-critters home">
+      <span class="logo" id="heroCreature" aria-hidden="true"></span>
+      <span class="brand-name">hash-critters</span>
+    </a>
 
-// Animated DOM creature (default size: 32px)
-document.body.append(renderCreature("my-seed", { size: 32 }));
-
-// Static SVG string / data URI
-const svg = creatureSVG("my-seed", { size: 32 });
-const uri = toDataURI("my-seed", { size: 32 });</code></pre>
-  </header>
-
-  <main>
-    <section class="controls" aria-label="Gallery controls">
-      <div class="control control-size">
-        <label for="sizeRange">Creature size: <strong id="sizeLabel">32px</strong></label>
-        <input id="sizeRange" type="range" min="8" max="128" step="1" value="32" aria-describedby="sizeHint">
-        <div class="quick-sizes">
-          <button type="button" data-size="16">16px</button>
-          <button type="button" data-size="32" class="active">32px</button>
-          <button type="button" data-size="64">64px</button>
-          <button type="button" data-size="128">128px</button>
-        </div>
-        <p id="sizeHint" class="hint">Default is 32px. The grid reflows to fit the chosen size.</p>
+    <div class="toolbar" role="group" aria-label="Gallery controls">
+      <div class="pill slider-pill" title="Creature size">
+        <i data-lucide="scaling" aria-hidden="true"></i>
+        <input id="sizeRange" type="range" min="8" max="128" step="1" value="32" aria-label="Creature size in pixels">
+        <span id="sizeLabel" class="badge">32px</span>
       </div>
 
-      <div class="control">
-        <label for="countSelect">Count</label>
-        <select id="countSelect">
-          <option value="32">32</option>
-          <option value="64">64</option>
-          <option value="120">120</option>
-          <option value="256" selected>256</option>
-          <option value="512">512</option>
-          <option value="1024">1024</option>
-        </select>
-      </div>
-
-      <div class="control">
-        <label for="spaceSelect">Palette space</label>
-        <select id="spaceSelect">
+      <label class="pill select-pill" title="Palette space">
+        <i data-lucide="palette" aria-hidden="true"></i>
+        <select id="spaceSelect" aria-label="Palette space">
           <option value="mixed" selected>mixed + reference</option>
           <option value="reference">reference only</option>
           <option value="ansi6">ansi6 (teal)</option>
@@ -63,60 +33,73 @@ const uri = toDataURI("my-seed", { size: 32 });</code></pre>
           <option value="ansi2">ansi2 (green)</option>
           <option value="ansi1">ansi1 (pink)</option>
         </select>
-      </div>
+      </label>
 
-      <label class="check"><input id="labelsToggle" type="checkbox"> show labels</label>
-      <label class="check"><input id="animateToggle" type="checkbox" checked> animate</label>
+      <label class="pill toggle-pill" title="Show seed, shape and space under each creature">
+        <i data-lucide="tag" aria-hidden="true"></i>
+        <span>Labels</span>
+        <span class="switch"><input id="labelsToggle" type="checkbox"><span class="track"></span></span>
+      </label>
 
-      <div class="control actions">
-        <button id="pauseBtn" type="button">pause</button>
-        <button id="reseedBtn" type="button" class="primary">reseed</button>
-      </div>
-    </section>
+      <label class="pill toggle-pill" title="Blink and glance animation">
+        <i data-lucide="sparkles" aria-hidden="true"></i>
+        <span>Animate</span>
+        <span class="switch"><input id="animateToggle" type="checkbox" checked><span class="track"></span></span>
+      </label>
 
-    <section class="custom" aria-label="Add a custom seed">
-      <input id="customSeed" type="text" placeholder="seed or address, e.g. alice@example.com…" aria-label="Custom seed">
-      <button id="prependBtn" type="button">prepend</button>
-      <span id="toast" class="toast" role="status" aria-live="polite"></span>
-    </section>
+      <button id="pauseBtn" type="button" class="btn" title="Pause or resume animation">
+        <i data-lucide="pause" aria-hidden="true"></i><span>pause</span>
+      </button>
+      <button id="reseedBtn" type="button" class="btn btn-primary" title="Generate a new batch of seeds">
+        <i data-lucide="dices" aria-hidden="true"></i><span>reseed</span>
+      </button>
+    </div>
 
-    <p class="stats" id="stats"></p>
+    <button id="copyInstall" type="button" class="install-pill" title="Copy install command">
+      <i data-lucide="package" aria-hidden="true"></i>
+      <span class="install-cmd">npm install hash-critters</span>
+      <i data-lucide="copy" aria-hidden="true"></i>
+    </button>
+  </header>
 
+  <main>
     <section id="grid" aria-label="Creature grid"></section>
 
-    <section class="try" aria-label="Try a seed">
-      <h2>Try a seed</h2>
-      <p class="hint">Any string works — a username, an address, a UUID. The creature is a pure function of the seed.</p>
-      <div class="try-row">
-        <input id="trySeed" type="text" value="alice@example.com" aria-label="Seed to preview">
-        <button id="tryBtn" type="button" class="primary">generate</button>
+    <section class="try glass" aria-label="Try a seed">
+      <div class="try-head">
+        <i data-lucide="key-round" aria-hidden="true"></i>
+        <h2>Try a seed</h2>
+        <span class="hint">typing updates live</span>
       </div>
+      <input id="seedInput" type="text" value="alice@example.com" placeholder="any string — username, address, UUID…" aria-label="Seed">
       <div class="try-preview">
         <div id="tryPreview" class="try-creature"></div>
         <dl class="try-meta" id="tryMeta"></dl>
       </div>
-      <pre class="usage" id="trySvg"><code></code></pre>
       <div class="try-actions">
-        <button id="copySvgBtn" type="button">copy SVG</button>
-        <button id="copyUriBtn" type="button">copy data URI</button>
+        <button id="copySvgBtn" type="button" class="btn"><i data-lucide="file-code" aria-hidden="true"></i><span>copy SVG</span></button>
+        <button id="copyUriBtn" type="button" class="btn"><i data-lucide="link" aria-hidden="true"></i><span>copy data URI</span></button>
       </div>
     </section>
 
-    <section class="api" aria-label="API reference">
+    <p class="stats glass" id="stats" role="status"></p>
+    <span class="toast glass" id="toast" role="status" aria-live="polite"></span>
+
+    <section class="api glass-panel" aria-label="API reference">
       <h2>API</h2>
       <table>
         <thead><tr><th>Export</th><th>What it does</th></tr></thead>
         <tbody>
           <tr><td><code>renderCreature(seed, opts)</code></td><td>Animated DOM creature (SVG body + blinking/glancing eye). Default 32px.</td></tr>
           <tr><td><code>creatureSVG(seed, opts)</code></td><td>Static SVG string. Default 32px; pass <code>size: null</code> to omit width/height.</td></tr>
-          <tr><td><code>toDataURI(seed, opts)</code></td><td><code>data:image/svg+xml</code> URI, ready for <code>&lt;img&gt;</code>.</td></tr>
+          <tr><td><code>toDataURI(seed, opts)</code></td><td><code>data:image/svg+xml</code> URI, ready for an image tag.</td></tr>
           <tr><td><code>deriveCreature(seed, opts)</code></td><td>Pure descriptor: shape, palette, gradient, path, eye geometry. No DOM.</td></tr>
           <tr><td><code>createAnimator(creatures, opts)</code></td><td>Blink / glance animation for <code>renderCreature</code> output.</td></tr>
           <tr><td><code>hash(seed)</code></td><td>Deterministic PRNG from any string.</td></tr>
           <tr><td><code>SHAPES</code> / <code>PALETTES</code> / <code>SPACE_KEYS</code></td><td>27 shape definitions and the reference / ansi palettes.</td></tr>
         </tbody>
       </table>
-      <p class="hint">Options: <code>space</code> (<code>reference</code> · <code>ansi1</code>–<code>ansi6</code> · <code>#rrggbb</code> · <code>mixed</code>), <code>palette: [c1, c2]</code>, <code>shape: "ghost"</code>, <code>jitter</code>. Browser (ES module): <code>import { renderCreature } from "https://cdn.jsdelivr.net/npm/hash-critters/src/index.js"</code>.</p>
+      <p class="hint">Options: <code>space</code> (reference · ansi1–ansi6 · <code>#rrggbb</code> · mixed), <code>palette: [c1, c2]</code>, <code>shape: "ghost"</code>, <code>jitter</code>. Browser: import from <a href="https://cdn.jsdelivr.net/npm/hash-critters/src/index.js">cdn.jsdelivr.net/npm/hash-critters</a>.</p>
     </section>
   </main>
 
@@ -124,6 +107,7 @@ const uri = toDataURI("my-seed", { size: 32 });</code></pre>
     <p>hash-critters · MIT · Zero dependencies. <a href="https://github.com/olafvisker/hash-critters">View on GitHub</a></p>
   </footer>
 
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <script type="module" src="demo.js"></script>
 </body>
 </html>

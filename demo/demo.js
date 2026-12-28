@@ -1,14 +1,16 @@
-// Demo page: large creature grid (32px by default) driven by the library.
+// Demo page: full-viewport creature grid (256 creatures, 32px by default),
+// driven by the library. Typing in the seed card updates the grid + preview live.
 import { renderCreature, createAnimator, deriveCreature, creatureSVG, toDataURI, SPACE_KEYS } from "../src/index.js";
 
+const COUNT = 256;
+
 const state = {
-  count: 256,
   size: 32,
   space: "mixed",
   animate: !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
   labels: false,
   batch: 1,
-  customSeeds: [],
+  customSeed: "",
 };
 
 const $ = (id) => document.getElementById(id);
@@ -17,6 +19,8 @@ const sizeRange = $("sizeRange");
 const sizeLabel = $("sizeLabel");
 const statsEl = $("stats");
 let animator = null;
+
+const refreshIcons = () => window.lucide?.createIcons();
 
 function seedFor(index) {
   return `agent-${state.batch}-${index.toString(16).padStart(3, "0")}`;
@@ -48,22 +52,33 @@ let toastTimer;
 function showToast(msg) {
   const toast = $("toast");
   toast.textContent = msg;
+  toast.classList.add("visible");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (toast.textContent = ""), 2000);
+  toastTimer = setTimeout(() => toast.classList.remove("visible"), 2000);
+}
+
+// Tile size follows the pixel size slider; labelled tiles need a wider floor
+// so seed/shape/space text never squeezes the grid into one column.
+function applyTileVar() {
+  const tile = state.labels
+    ? "max(170px, calc(var(--size, 32px) + 28px))"
+    : "calc(var(--size, 32px) + 16px)";
+  grid.style.setProperty("--tile", tile);
+  grid.classList.toggle("labels", state.labels);
 }
 
 function render() {
   const t0 = performance.now();
   animator?.stop();
   grid.innerHTML = "";
-  document.documentElement.style.setProperty("--size", `${state.size}px`);
   grid.style.setProperty("--size", `${state.size}px`);
+  applyTileVar();
 
   const fragment = document.createDocumentFragment();
   const creatures = [];
   const seeds = [
-    ...state.customSeeds.map((seed) => ({ seed, space: spaceFor(0, true) })),
-    ...Array.from({ length: state.count }, (_, i) => ({ seed: seedFor(i), space: spaceFor(i) })),
+    ...(state.customSeed ? [{ seed: state.customSeed, space: spaceFor(0, true) }] : []),
+    ...Array.from({ length: COUNT }, (_, i) => ({ seed: seedFor(i), space: spaceFor(i) })),
   ];
 
   for (const { seed, space } of seeds) {
@@ -71,21 +86,16 @@ function render() {
     el.title = `Click to copy: ${seed}`;
     el.addEventListener("click", () => copyText(seed));
     creatures.push(el);
+    const tile = document.createElement("div");
+    tile.className = state.labels ? "tile with-labels" : "tile";
+    tile.appendChild(el);
     if (state.labels) {
-      const tile = document.createElement("div");
-      tile.className = "tile with-labels";
       const meta = document.createElement("div");
       meta.className = "meta";
       meta.textContent = `${seed} · ${el.dataset.shape} · ${el.dataset.space}`;
-      tile.appendChild(el);
       tile.appendChild(meta);
-      fragment.appendChild(tile);
-    } else {
-      const tile = document.createElement("div");
-      tile.className = "tile";
-      tile.appendChild(el);
-      fragment.appendChild(tile);
     }
+    fragment.appendChild(tile);
   }
   grid.appendChild(fragment);
 
@@ -94,18 +104,19 @@ function render() {
     animator.start();
   }
   const ms = Math.max(1, Math.round(performance.now() - t0));
-  statsEl.textContent = `${seeds.length} creatures · ${state.size}px · batch ${state.batch} · rendered in ${ms} ms`;
+  statsEl.textContent = `${seeds.length} creatures · ${state.size}px · batch ${state.batch} · ${ms} ms`;
   syncControls();
 }
 
 function syncControls() {
   sizeRange.value = state.size;
   sizeLabel.textContent = `${state.size}px`;
-  $("pauseBtn").textContent = animator?.paused ? "resume" : "pause";
   $("animateToggle").checked = state.animate;
-  document.querySelectorAll("[data-size]").forEach((btn) => {
-    btn.classList.toggle("active", Number(btn.dataset.size) === state.size);
-  });
+  $("labelsToggle").checked = state.labels;
+  $("pauseBtn").innerHTML = animator?.paused
+    ? '<i data-lucide="play" aria-hidden="true"></i><span>resume</span>'
+    : '<i data-lucide="pause" aria-hidden="true"></i><span>pause</span>';
+  refreshIcons();
 }
 
 let renderQueued = false;
@@ -123,13 +134,6 @@ sizeRange.addEventListener("input", () => {
   sizeLabel.textContent = `${state.size}px`;
   scheduleRender();
 });
-document.querySelectorAll("[data-size]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    state.size = Number(btn.dataset.size);
-    render();
-  });
-});
-$("countSelect").addEventListener("change", (e) => { state.count = Number(e.target.value); render(); });
 $("spaceSelect").addEventListener("change", (e) => { state.space = e.target.value; render(); });
 $("labelsToggle").addEventListener("change", (e) => { state.labels = e.target.checked; render(); });
 $("animateToggle").addEventListener("change", (e) => { state.animate = e.target.checked; render(); });
@@ -139,26 +143,13 @@ $("pauseBtn").addEventListener("click", () => {
   syncControls();
 });
 $("reseedBtn").addEventListener("click", () => { state.batch++; render(); });
-
-function prependCustom() {
-  const input = $("customSeed");
-  const value = input.value.trim();
-  if (!value) return;
-  state.customSeeds.unshift(value);
-  input.value = "";
-  render();
-  showToast(`added ${value}`);
-}
-$("prependBtn").addEventListener("click", prependCustom);
-$("customSeed").addEventListener("keydown", (e) => { if (e.key === "Enter") prependCustom(); });
 $("copyInstall").addEventListener("click", () => copyText("npm install hash-critters", "install command"));
 
-/* ---- Try a seed ------------------------------------------------------- */
-function renderTryPreview() {
-  const seed = $("trySeed").value.trim() || "unnamed";
+/* ---- Seed card: typing updates the grid + preview live ----------------- */
+function renderTryPreview(seed) {
   const preview = $("tryPreview");
   preview.innerHTML = "";
-  preview.appendChild(renderCreature(seed, { size: 128 }));
+  preview.appendChild(renderCreature(seed, { size: 96 }));
   const d = deriveCreature(seed);
   const meta = $("tryMeta");
   meta.innerHTML = "";
@@ -169,15 +160,25 @@ function renderTryPreview() {
     const dd = document.createElement("dd"); dd.textContent = v;
     meta.append(dt, dd);
   }
-  $("trySvg").querySelector("code").textContent = creatureSVG(seed, { size: 128 });
 }
-$("tryBtn").addEventListener("click", renderTryPreview);
-$("trySeed").addEventListener("keydown", (e) => { if (e.key === "Enter") renderTryPreview(); });
-$("copySvgBtn").addEventListener("click", () => copyText($("trySvg").querySelector("code").textContent, "SVG"));
-$("copyUriBtn").addEventListener("click", () => copyText(toDataURI($("trySeed").value.trim() || "unnamed", { size: 128 }), "data URI"));
 
-/* ---- Hero -------------------------------------------------------------- */
-$("heroCreature").appendChild(renderCreature("hash-critters", { size: 40 }));
+let seedDebounce = null;
+$("seedInput").addEventListener("input", (e) => {
+  const value = e.target.value.trim();
+  state.customSeed = value;
+  clearTimeout(seedDebounce);
+  seedDebounce = setTimeout(() => {
+    render();
+    renderTryPreview(value || "unnamed");
+  }, 150);
+});
+$("copySvgBtn").addEventListener("click", () =>
+  copyText(creatureSVG($("seedInput").value.trim() || "unnamed", { size: 96 }), "SVG"));
+$("copyUriBtn").addEventListener("click", () =>
+  copyText(toDataURI($("seedInput").value.trim() || "unnamed", { size: 96 }), "data URI"));
 
+/* ---- Init --------------------------------------------------------------- */
+$("heroCreature").appendChild(renderCreature("hash-critters", { size: 32 }));
+refreshIcons();
 render();
-renderTryPreview();
+renderTryPreview($("seedInput").value.trim() || "unnamed");
