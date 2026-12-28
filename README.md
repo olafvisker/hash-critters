@@ -1,12 +1,10 @@
 # hash-critters
 
-Deterministic, seed-based creatures. **Same seed, same creature** — in the browser, in Node, at any size.
+Deterministic, seed-based creatures. **Same seed, same creature**: in the browser, in Node, at any size.
 
 Zero dependencies. 27 shapes, gradient palettes, and blinking, glancing eyes.
 
-See it live: [click here](https://olafvisker.github.io/hash-critters/) — a large creature grid (32px by default, with a size slider).
-
-Source: [click here](https://github.com/olafvisker/hash-critters).
+See it live: [click here](https://olafvisker.github.io/hash-critters/): a large creature grid (32px by default, with a size slider).
 
 ## Install
 
@@ -30,10 +28,10 @@ const img = new Image();
 img.src = toDataURI("alice@example.com", { size: 32 });
 ```
 
-Browser (ES module, no bundler): [click here](https://cdn.jsdelivr.net/npm/hash-critters/src/index.js)
+Browser (ES module, no bundler): [click here](https://cdn.jsdelivr.net/gh/olafvisker/hash-critters@main/src/index.js)
 
 ```js
-import { renderCreature } from "https://cdn.jsdelivr.net/npm/hash-critters/src/index.js";
+import { renderCreature } from "https://cdn.jsdelivr.net/gh/olafvisker/hash-critters@main/src/index.js";
 document.body.append(renderCreature("my-seed", { size: 32 }));
 ```
 
@@ -54,7 +52,7 @@ document.body.append(renderCreature("my-seed", { size: 32 }));
 | Option | Values | Notes |
 |---|---|---|
 | `size` | number (default `32`) | Pixel size for `renderCreature` / `creatureSVG`. |
-| `space` | `"reference"` (default), `"ansi1"`–`"ansi6"`, `"#rrggbb"`, `"mixed"` | Non-reference spaces derive a hue-shifted family palette from the mark colour. |
+| `space` | `"reference"` (default), `"ansi1"`-`"ansi6"`, `"#rrggbb"`, `"mixed"` | Non-reference spaces derive a hue-shifted family palette from the mark colour. |
 | `palette` | `[c1, c2]` | Force a two-colour gradient. |
 | `shape` | one of the shape names below | Force a shape (e.g. `"ghost"`). |
 | `jitter` | number (default `0`) | Adds ±jitter to path coordinates. |
@@ -93,7 +91,7 @@ document.body.append(renderCreature("my-seed", { size: 32 }));
 
 ## How it works
 
-A seed is hashed (FNV-1a) into a deterministic PRNG. The draw order — shape pick, palette draws, gradient angle, path, eye — is fixed, so a seed always renders the same creature. Shapes are SVG paths in a 100×100 viewBox; the eye is a DOM overlay (animated) or ellipses (static SVG) placed from the same geometry.
+A seed is hashed (FNV-1a) into a deterministic PRNG. The draw order (shape pick, palette draws, gradient angle, path, eye) is fixed, so a seed always renders the same creature. Shapes are SVG paths in a 100×100 viewBox; the eye is a DOM overlay (animated) or ellipses (static SVG) placed from the same geometry.
 
 ## License
 

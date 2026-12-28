@@ -10,7 +10,7 @@ const state = {
   animate: !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
   labels: false,
   batch: 1,
-  customSeed: "",
+  gridSeed: "",
 };
 
 const $ = (id) => document.getElementById(id);
@@ -60,10 +60,14 @@ function showToast(msg) {
 // Tile size follows the pixel size slider; labelled tiles need a wider floor
 // so seed/shape/space text never squeezes the grid into one column.
 function applyTileVar() {
-  const tile = state.labels
-    ? "max(170px, calc(var(--size, 32px) + 28px))"
-    : "calc(var(--size, 32px) + 16px)";
-  grid.style.setProperty("--tile", tile);
+  if (state.labels) {
+    // Wide enough for seed/shape/space text, tall enough for creature + label.
+    grid.style.setProperty("--tile", "max(170px, calc(var(--size, 32px) + 28px))");
+    grid.style.setProperty("--tile-h", "calc(var(--size, 32px) + 28px)");
+  } else {
+    grid.style.setProperty("--tile", "calc(var(--size, 32px) + 16px)");
+    grid.style.setProperty("--tile-h", "calc(var(--size, 32px) + 16px)");
+  }
   grid.classList.toggle("labels", state.labels);
 }
 
@@ -77,14 +81,14 @@ function render() {
   const fragment = document.createDocumentFragment();
   const creatures = [];
   const seeds = [
-    ...(state.customSeed ? [{ seed: state.customSeed, space: spaceFor(0, true) }] : []),
+    ...(state.gridSeed ? [{ seed: state.gridSeed, space: spaceFor(0, true) }] : []),
     ...Array.from({ length: COUNT }, (_, i) => ({ seed: seedFor(i), space: spaceFor(i) })),
   ];
 
   for (const { seed, space } of seeds) {
     const el = renderCreature(seed, { size: state.size, space });
-    el.title = `Click to copy: ${seed}`;
-    el.addEventListener("click", () => copyText(seed));
+    el.title = "Click to copy SVG";
+    el.addEventListener("click", () => copyText(creatureSVG(seed, { size: state.size, space }), "SVG"));
     creatures.push(el);
     const tile = document.createElement("div");
     tile.className = state.labels ? "tile with-labels" : "tile";
@@ -145,7 +149,15 @@ $("pauseBtn").addEventListener("click", () => {
 $("reseedBtn").addEventListener("click", () => { state.batch++; render(); });
 $("copyInstall").addEventListener("click", () => copyText("npm install git+https://github.com/olafvisker/hash-critters.git", "install command"));
 
-/* ---- Seed card: typing updates the grid + preview live ----------------- */
+/* ---- Grid seed: typing puts it first in the grid ----------------------- */
+let gridSeedDebounce = null;
+$("gridSeed").addEventListener("input", (e) => {
+  state.gridSeed = e.target.value.trim();
+  clearTimeout(gridSeedDebounce);
+  gridSeedDebounce = setTimeout(render, 150);
+});
+
+/* ---- Panel seed: typing only updates the preview ----------------------- */
 function renderTryPreview(seed) {
   const preview = $("tryPreview");
   preview.innerHTML = "";
@@ -165,12 +177,8 @@ function renderTryPreview(seed) {
 let seedDebounce = null;
 $("seedInput").addEventListener("input", (e) => {
   const value = e.target.value.trim();
-  state.customSeed = value;
   clearTimeout(seedDebounce);
-  seedDebounce = setTimeout(() => {
-    render();
-    renderTryPreview(value || "unnamed");
-  }, 150);
+  seedDebounce = setTimeout(() => renderTryPreview(value || "unnamed"), 150);
 });
 $("copySvgBtn").addEventListener("click", () =>
   copyText(creatureSVG($("seedInput").value.trim() || "unnamed", { size: 96 }), "SVG"));

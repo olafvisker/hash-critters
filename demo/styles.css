@@ -1,5 +1,5 @@
 /* hash-critters demo — shadcn-flavoured zinc dark theme, glass overlays,
-   fully rounded (pill) controls. The creature grid fills the viewport;
+   fully rounded (pill) controls. The creature grid is capped at max-w-7xl with square tiles;
    UI floats above it with backdrop blur + translucency. */
 
 :root {
@@ -97,6 +97,12 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.92em
 }
 .select-pill select option { background: #18181b; color: var(--fg); }
 
+.seed-pill input[type="text"] {
+  width: 130px; background: transparent; border: 0; outline: none;
+  color: var(--fg); font: inherit; font-size: 13px;
+}
+.seed-pill input[type="text"]::placeholder { color: var(--faint); }
+
 /* Pill switch (shadcn-style) */
 .toggle-pill { user-select: none; }
 .switch { position: relative; display: inline-flex; flex: none; }
@@ -137,9 +143,12 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.92em
 .install-cmd { font-family: ui-monospace, Menlo, monospace; max-width: 340px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 1100px) { .install-pill { display: none; } }
 
-/* ---------- Full-viewport grid ---------- */
+/* ---------- Creature grid (capped at max-w-7xl, square tiles) ---------- */
 #grid {
   display: grid;
+  max-width: 1280px; /* max-w-7xl */
+  margin: 0 auto;
+  justify-items: center;
   grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr));
   gap: 6px;
   padding: 8px 12px 12px;
@@ -147,14 +156,15 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.92em
 }
 #grid > .tile {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 4px; min-width: 0; padding: 6px;
+  gap: 4px; padding: 6px;
+  /* Fixed square box: width/height follow --tile / --tile-h, never stretch. */
+  width: var(--tile); height: var(--tile-h, var(--tile));
   border: 1px solid transparent; border-radius: 24px;
 }
 #grid > .tile:hover {
   border-color: var(--border); background: rgba(255, 255, 255, 0.04);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
-#grid > .tile.with-labels { min-width: 150px; border-radius: 24px; }
 #grid .hash-critter { flex: none; cursor: pointer; }
 #grid .hash-critter:hover { filter: brightness(1.15); }
 #grid .meta {

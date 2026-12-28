@@ -35,6 +35,11 @@
         </select>
       </label>
 
+      <label class="pill seed-pill" title="First creature in the grid">
+        <i data-lucide="key-round" aria-hidden="true"></i>
+        <input id="gridSeed" type="text" placeholder="grid seed…" aria-label="Grid seed">
+      </label>
+
       <label class="pill toggle-pill" title="Show seed, shape and space under each creature">
         <i data-lucide="tag" aria-hidden="true"></i>
         <span>Labels</span>
@@ -69,7 +74,6 @@
       <div class="try-head">
         <i data-lucide="key-round" aria-hidden="true"></i>
         <h2>Try a seed</h2>
-        <span class="hint">typing updates live</span>
       </div>
       <input id="seedInput" type="text" value="alice@example.com" placeholder="any string — username, address, UUID…" aria-label="Seed">
       <div class="try-preview">
@@ -99,7 +103,7 @@
           <tr><td><code>SHAPES</code> / <code>PALETTES</code> / <code>SPACE_KEYS</code></td><td>27 shape definitions and the reference / ansi palettes.</td></tr>
         </tbody>
       </table>
-      <p class="hint">Options: <code>space</code> (reference · ansi1–ansi6 · <code>#rrggbb</code> · mixed), <code>palette: [c1, c2]</code>, <code>shape: "ghost"</code>, <code>jitter</code>. Browser: import from <a href="https://cdn.jsdelivr.net/npm/hash-critters/src/index.js">cdn.jsdelivr.net/npm/hash-critters</a>.</p>
+      <p class="hint">Options: <code>space</code> (reference · ansi1–ansi6 · <code>#rrggbb</code> · mixed), <code>palette: [c1, c2]</code>, <code>shape: "ghost"</code>, <code>jitter</code>. Browser: import from <a href="https://cdn.jsdelivr.net/gh/olafvisker/hash-critters@main/src/index.js">cdn.jsdelivr.net/gh/olafvisker/hash-critters</a>.</p>
     </section>
   </main>
 
