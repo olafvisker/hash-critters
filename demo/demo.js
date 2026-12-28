@@ -143,7 +143,7 @@ $("pauseBtn").addEventListener("click", () => {
   syncControls();
 });
 $("reseedBtn").addEventListener("click", () => { state.batch++; render(); });
-$("copyInstall").addEventListener("click", () => copyText("npm install hash-critters", "install command"));
+$("copyInstall").addEventListener("click", () => copyText("npm install git+https://github.com/olafvisker/hash-critters.git", "install command"));
 
 /* ---- Seed card: typing updates the grid + preview live ----------------- */
 function renderTryPreview(seed) {

@@ -10,8 +10,10 @@ Source: [click here](https://github.com/olafvisker/hash-critters).
 
 ## Install
 
+Install straight from GitHub:
+
 ```sh
-npm install hash-critters
+npm install git+https://github.com/olafvisker/hash-critters.git
 ```
 
 ## Usage
