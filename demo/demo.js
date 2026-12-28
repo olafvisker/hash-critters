@@ -17,7 +17,7 @@ const $ = (id) => document.getElementById(id);
 const grid = $("grid");
 const sizeRange = $("sizeRange");
 const sizeLabel = $("sizeLabel");
-const statsEl = $("stats");
+const renderMsEl = $("renderMs");
 let animator = null;
 
 const refreshIcons = () => window.lucide?.createIcons();
@@ -63,7 +63,7 @@ function applyTileVar() {
   if (state.labels) {
     // Wide enough for seed/shape/space text, tall enough for creature + label.
     grid.style.setProperty("--tile", "max(170px, calc(var(--size, 32px) + 28px))");
-    grid.style.setProperty("--tile-h", "calc(var(--size, 32px) + 28px)");
+    grid.style.setProperty("--tile-h", "calc(var(--size, 32px) + 36px)");
   } else {
     grid.style.setProperty("--tile", "calc(var(--size, 32px) + 16px)");
     grid.style.setProperty("--tile-h", "calc(var(--size, 32px) + 16px)");
@@ -108,7 +108,7 @@ function render() {
     animator.start();
   }
   const ms = Math.max(1, Math.round(performance.now() - t0));
-  statsEl.textContent = `${seeds.length} creatures · ${state.size}px · batch ${state.batch} · ${ms} ms`;
+  renderMsEl.textContent = `${ms} ms`;
   syncControls();
 }
 
@@ -147,7 +147,7 @@ $("pauseBtn").addEventListener("click", () => {
   syncControls();
 });
 $("reseedBtn").addEventListener("click", () => { state.batch++; render(); });
-$("copyInstall").addEventListener("click", () => copyText("npm install git+https://github.com/olafvisker/hash-critters.git", "install command"));
+$("installBar").addEventListener("click", () => copyText("npm install git+https://github.com/olafvisker/hash-critters.git", "install command"));
 
 /* ---- Grid seed: typing puts it first in the grid ----------------------- */
 let gridSeedDebounce = null;

@@ -60,11 +60,6 @@
       </button>
     </div>
 
-    <button id="copyInstall" type="button" class="install-pill" title="Copy install command">
-      <i data-lucide="package" aria-hidden="true"></i>
-      <span class="install-cmd">npm install git+https://github.com/olafvisker/hash-critters.git</span>
-      <i data-lucide="copy" aria-hidden="true"></i>
-    </button>
   </header>
 
   <main>
@@ -86,25 +81,13 @@
       </div>
     </section>
 
-    <p class="stats glass" id="stats" role="status"></p>
     <span class="toast glass" id="toast" role="status" aria-live="polite"></span>
 
-    <section class="api glass-panel" aria-label="API reference">
-      <h2>API</h2>
-      <table>
-        <thead><tr><th>Export</th><th>What it does</th></tr></thead>
-        <tbody>
-          <tr><td><code>renderCreature(seed, opts)</code></td><td>Animated DOM creature (SVG body + blinking/glancing eye). Default 32px.</td></tr>
-          <tr><td><code>creatureSVG(seed, opts)</code></td><td>Static SVG string. Default 32px; pass <code>size: null</code> to omit width/height.</td></tr>
-          <tr><td><code>toDataURI(seed, opts)</code></td><td><code>data:image/svg+xml</code> URI, ready for an image tag.</td></tr>
-          <tr><td><code>deriveCreature(seed, opts)</code></td><td>Pure descriptor: shape, palette, gradient, path, eye geometry. No DOM.</td></tr>
-          <tr><td><code>createAnimator(creatures, opts)</code></td><td>Blink / glance animation for <code>renderCreature</code> output.</td></tr>
-          <tr><td><code>hash(seed)</code></td><td>Deterministic PRNG from any string.</td></tr>
-          <tr><td><code>SHAPES</code> / <code>PALETTES</code> / <code>SPACE_KEYS</code></td><td>27 shape definitions and the reference / ansi palettes.</td></tr>
-        </tbody>
-      </table>
-      <p class="hint">Options: <code>space</code> (reference · ansi1–ansi6 · <code>#rrggbb</code> · mixed), <code>palette: [c1, c2]</code>, <code>shape: "ghost"</code>, <code>jitter</code>. Browser: import from <a href="https://cdn.jsdelivr.net/gh/olafvisker/hash-critters@main/src/index.js">cdn.jsdelivr.net/gh/olafvisker/hash-critters</a>.</p>
-    </section>
+    <button id="installBar" class="glass install-bar" type="button" title="Click to copy install command">
+      <i data-lucide="package" aria-hidden="true"></i>
+      <span class="install-cmd">npm install git+https://github.com/olafvisker/hash-critters.git</span>
+      <span class="install-ms" id="renderMs"></span>
+    </button>
   </main>
 
   <footer>
