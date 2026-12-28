@@ -4,7 +4,7 @@ Deterministic, seed-based creature generator. **Same seed, same creature** — i
 
 Zero dependencies. ~15 kB minified. 27 shapes, gradient palettes, and blinking, glancing eyes.
 
-**Live demo:** https://olaf.github.io/hash-critters/ — a large creature grid (32px by default, size slider included).
+**Live demo:** https://olafvisker.github.io/hash-critters/ — a large creature grid (32px by default, size slider included).
 
 ## Install
 
